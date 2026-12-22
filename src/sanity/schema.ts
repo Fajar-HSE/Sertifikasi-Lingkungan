@@ -9,6 +9,23 @@ const daftar = (name: string, title: string) =>
 const urutan = defineField({ name: "urutan", title: "Urutan tampil", type: "number", initialValue: 10 });
 const slug = (source: string) =>
   defineField({ name: "slug", title: "Alamat halaman", type: "slug", options: { source }, validation: (r) => r.required() });
+const gambar = (title: string, description: string) =>
+  defineField({
+    name: "gambar",
+    title,
+    description,
+    type: "image",
+    fields: [
+      defineField({
+        name: "alt",
+        title: "Deskripsi gambar",
+        type: "string",
+        description: "Jelaskan isi gambar, untuk pembaca layar dan mesin pencari.",
+        validation: (r) => r.custom((v, c) => ((c.parent as { asset?: unknown })?.asset && !v ? "Isi deskripsi gambar" : true)),
+      }),
+      defineField({ name: "keterangan", title: "Keterangan di bawah gambar", type: "string" }),
+    ],
+  });
 const keSkema = defineField({ name: "skema", title: "Skema terkait", type: "reference", to: [{ type: "skema" }], validation: (r) => r.required() });
 
 export const schemaTypes = [
@@ -58,11 +75,12 @@ export const schemaTypes = [
       teks("dasar", "Dasar hukum"),
       defineField({ name: "ditinjau", title: "Ditinjau oleh", type: "string", description: "Kosongkan bila belum ditinjau ahli." }),
       keSkema,
+      gambar("Gambar header", "Tampil di bawah judul, dipotong ke rasio 16:9."),
       defineField({
         name: "isi",
         title: "Bagian artikel",
         type: "array",
-        of: [defineArrayMember({ type: "object", name: "bagian", fields: [teks("h", "Subjudul"), paragraf("p", "Isi")], preview: { select: { title: "h" } } })],
+        of: [defineArrayMember({ type: "object", name: "bagian", fields: [teks("h", "Subjudul"), paragraf("p", "Isi"), gambar("Gambar (opsional)", "Tampil setelah teks bagian ini.")], preview: { select: { title: "h", media: "gambar" } } })],
         validation: (r) => r.required().min(1),
       }),
     ],

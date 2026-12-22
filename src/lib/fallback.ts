@@ -87,6 +87,7 @@ export const jadwal: Jadwal[] = [
   { id: "plb3-01", skema: "plb3", periode: "Tanggal menyusul", format: "Offline" },
 ];
 
+export type Gambar = { url?: string; alt?: string; keterangan?: string; lebar?: number; tinggi?: number };
 export type Artikel = {
   slug: string;
   judul: string;
@@ -96,7 +97,8 @@ export type Artikel = {
   dasar: string;
   skema: string;
   ditinjau?: string;
-  isi: { h: string; p: string }[];
+  gambar?: Gambar;
+  isi: { h: string; p: string; gambar?: Gambar }[];
 };
 
 export const artikel: Artikel[] = [

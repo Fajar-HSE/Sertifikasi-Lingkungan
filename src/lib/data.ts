@@ -35,11 +35,13 @@ export function getJadwal() {
     bawaan.jadwal,
   );
 }
+const GAMBAR = `gambar{ "url": asset->url, alt, keterangan, "lebar": asset->metadata.dimensions.width, "tinggi": asset->metadata.dimensions.height }`;
+
 export function getArtikel() {
   return ambil<Artikel>(
     `*[_type == "artikel" && defined(slug.current)] | order(diperbarui desc) {
       "slug": slug.current, judul, kategori, ringkas, diperbarui, dasar, ditinjau,
-      "skema": skema->slug.current, "isi": coalesce(isi[]{h, p}, [])
+      "skema": skema->slug.current, ${GAMBAR}, "isi": coalesce(isi[]{h, p, ${GAMBAR}}, [])
     }`,
     bawaan.artikel,
   );
