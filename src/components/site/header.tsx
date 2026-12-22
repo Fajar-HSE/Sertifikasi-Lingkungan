@@ -20,15 +20,11 @@ export function Header() {
     >
       <div className="wrap">
         <div className="flex h-16 items-center justify-between gap-2 rounded-full border bg-cream/90 pr-2 pl-3 sm:gap-4 sm:pl-5 shadow-[0_8px_30px_-12px_rgba(20,32,26,.25)] backdrop-blur">
-          <Link href="/" className="flex items-center gap-2 text-base font-semibold tracking-tight whitespace-nowrap sm:text-lg">
-            <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-              <circle cx="13" cy="13" r="13" fill="var(--forest)" />
-              <path d="M4 18 11 8l3 4 2-2 6 8z" fill="var(--cream)" />
-              <circle cx="18" cy="7" r="2.4" fill="var(--clay)" />
-            </svg>
-            {site.name}
+          <Link href="/" className="flex shrink-0 items-center gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo.svg" alt={site.name} width={815} height={212} className="h-8 w-auto sm:h-9 lg:h-8 xl:h-9" />
           </Link>
-          <nav aria-label="Utama" className="hidden items-center gap-6 text-[0.95rem] font-medium text-muted-foreground lg:flex">
+          <nav aria-label="Utama" className="hidden items-center gap-4 whitespace-nowrap text-[0.95rem] font-medium text-muted-foreground lg:flex xl:gap-6">
             {nav.map((n) => (
               <Link key={n.href} href={n.href} className="hover:text-ink">{n.label}</Link>
             ))}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { PageHead } from "@/components/site/blocks";
+import { FotoBanner, PageHead } from "@/components/site/blocks";
 import { Reveal } from "@/components/site/motion";
+import { foto } from "@/lib/foto";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Tentang dan Kontak" };
@@ -9,6 +10,7 @@ export default function Page() {
   return (
     <>
       <PageHead title="Tentang Training Jogja" lead="Penyedia pelatihan persiapan uji kompetensi bidang lingkungan. Kami melatih. LSP berlisensi BNSP yang menguji dan memutuskan." />
+      <FotoBanner f={foto.lanskap} />
       <div className="wrap grid gap-5 pb-28 md:grid-cols-2">
         {[
           ["Legalitas", "Nama badan usaha, NIB, dan izin pelatihan belum diisi."],

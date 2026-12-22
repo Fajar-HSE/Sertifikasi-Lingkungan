@@ -14,7 +14,8 @@ export default async function Page({ params }: PageProps<"/skema/[slug]/silabus"
   if (!s) notFound();
   return (
     <article className="wrap max-w-3xl pt-32 pb-24 print:pt-0">
-      <p className="font-semibold text-forest">Training Jogja</p>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/logo.svg" alt="Training Jogja" width={815} height={212} className="h-14 w-auto" />
       <h1 className="mt-2 text-4xl font-medium">Proposal dan silabus pelatihan {s.kode}</h1>
       <p className="mt-3 text-lg">{s.nama}</p>
       {[

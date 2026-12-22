@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { InArticleBox, PageHead } from "@/components/site/blocks";
+import { FotoBanner, InArticleBox, PageHead } from "@/components/site/blocks";
 import { getArtikel, getSkemaBySlug, tanggalId } from "@/lib/data";
+import { fotoSkema } from "@/lib/foto";
 
 export async function generateStaticParams() {
   return (await getArtikel()).map((a) => ({ slug: a.slug }));
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/panduan/[slug]">)
   const { slug } = await params;
   const a = (await getArtikel()).find((x) => x.slug === slug);
   if (!a) return {};
-  return { title: a.judul, description: a.ringkas, alternates: { canonical: `/panduan/${a.slug}` }, openGraph: { type: "article", title: a.judul, description: a.ringkas, images: a.gambar?.url ? [`${a.gambar.url}?w=1200&h=630&fit=crop`] : undefined } };
+  return { title: a.judul, description: a.ringkas, alternates: { canonical: `/panduan/${a.slug}` }, openGraph: { type: "article", title: a.judul, description: a.ringkas, images: a.gambar?.url ? [`${a.gambar.url}?w=1200&h=630&fit=crop`] : fotoSkema[a.skema] ? [fotoSkema[a.skema].src] : undefined } };
 }
 
 export default async function Page({ params }: PageProps<"/panduan/[slug]">) {
@@ -26,6 +27,7 @@ export default async function Page({ params }: PageProps<"/panduan/[slug]">) {
       <PageHead title={a.judul} lead={a.ringkas}>
         <p className="mt-4 text-sm text-muted-foreground">Diperbarui {tanggalId(a.diperbarui)}. Dasar hukum: {a.dasar}. {a.ditinjau ? `Ditinjau oleh ${a.ditinjau}.` : "Belum ditinjau ahli."}</p>
       </PageHead>
+      {!a.gambar?.url && fotoSkema[a.skema] && <FotoBanner f={fotoSkema[a.skema]} />}
       <div className="wrap pb-28">
         {a.gambar?.url && (
           <figure className="mb-10 max-w-4xl">

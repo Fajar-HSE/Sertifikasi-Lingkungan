@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Skema } from "@/lib/data";
+import { type Foto, fotoSkema } from "@/lib/foto";
 import { nav, site } from "@/lib/site";
 
 export const btn = {
@@ -19,9 +20,28 @@ export function PageHead({ title, lead, children }: { title: string; lead: strin
   );
 }
 
+/** Gambar statis dari public/foto (tanpa optimasi server, ringan untuk Workers). */
+export function Gambar({ f, className = "", segera = false }: { f: Foto; className?: string; segera?: boolean }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={f.src} alt={f.alt} width={1200} height={800} loading={segera ? "eager" : "lazy"} className={`w-full object-cover ${className}`} />
+  );
+}
+
+/** Banner foto di bawah judul halaman. */
+export function FotoBanner({ f }: { f: Foto }) {
+  return (
+    <figure className="wrap pb-12">
+      <Gambar f={f} segera className="h-64 rounded-[2rem] md:h-[26rem]" />
+      <figcaption className="mt-2 text-sm text-muted-foreground">Foto ilustrasi.</figcaption>
+    </figure>
+  );
+}
+
 export function SkemaCard({ s }: { s: Skema }) {
   return (
     <Link href={`/skema/${s.slug}`} className="group flex h-full flex-col rounded-3xl border bg-card p-7 text-ink transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+      {fotoSkema[s.slug] && <Gambar f={{ ...fotoSkema[s.slug], alt: "" }} className="mb-5 h-40 rounded-2xl [@media(max-height:740px)]:hidden" />}
       <span className="w-fit rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-forest">{s.bidang}</span>
       <span className="mt-6 text-4xl font-semibold tracking-tight text-forest">{s.kode}</span>
       <h3 className="mt-2 text-xl font-medium">{s.nama}</h3>
@@ -49,7 +69,11 @@ export function Footer() {
     <footer className="bg-ink py-14 text-cream">
       <div className="wrap grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
-          <p className="text-3xl font-semibold tracking-tight">{site.name}</p>
+          {/* Latar putih agar huruf biru tua tetap terbaca */}
+          <div className="w-fit rounded-2xl bg-white p-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo.svg" alt={site.name} width={815} height={212} loading="lazy" className="h-12 w-auto" />
+          </div>
           <p className="mt-3 max-w-md text-cream/70">Penyedia pelatihan persiapan uji kompetensi bidang lingkungan. Uji kompetensi dan keputusan sertifikasi dilakukan oleh LSP berlisensi BNSP.</p>
         </div>
         <ul className="grid content-start gap-2">

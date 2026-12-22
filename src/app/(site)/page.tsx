@@ -1,22 +1,27 @@
 import Link from "next/link";
-import { btn, SkemaCard } from "@/components/site/blocks";
+import { btn, Gambar, SkemaCard } from "@/components/site/blocks";
 import { LeadForm } from "@/components/site/forms";
 import { Parallax, Reveal } from "@/components/site/motion";
 import { ScrollCraftRoot } from "@/components/site/scroll-craft";
 import { getJadwal, getMitra, getSkema } from "@/lib/data";
+import { foto } from "@/lib/foto";
+import { mitraBawaan } from "@/lib/mitra";
 
 const alur = [
-  { t: "Konsultasi dan cek syarat", p: "Cocokkan peran Anda dengan skema, lalu periksa dokumen yang diminta LSP." },
-  { t: "Pelatihan persiapan", p: "Pembekalan materi sesuai unit kompetensi dan latihan menyusun bukti." },
-  { t: "Pra-asesmen", p: "Periksa kelengkapan portofolio sebelum bertemu asesor." },
-  { t: "Uji kompetensi oleh asesor LSP", p: "Asesor menilai, LSP memutuskan kompeten atau belum kompeten." },
+  { t: "Konsultasi dan cek syarat", f: "alurKonsultasi" as const, p: "Cocokkan peran Anda dengan skema, lalu periksa dokumen yang diminta LSP." },
+  { t: "Pelatihan persiapan", f: "alurPelatihan" as const, p: "Pembekalan materi sesuai unit kompetensi dan latihan menyusun bukti." },
+  { t: "Pra-asesmen", f: "alurPortofolio" as const, p: "Periksa kelengkapan portofolio sebelum bertemu asesor." },
+  { t: "Uji kompetensi oleh asesor LSP", f: "alurUji" as const, p: "Asesor menilai, LSP memutuskan kompeten atau belum kompeten." },
 ];
+
+const cueAlur = ["0 0.3 0", "0.26 0.55", "0.51 0.8", "0.76"];
 
 const lapis = "pointer-events-none absolute inset-x-0 w-full";
 
 export default async function Home() {
   const [skema, jadwal, mitra] = await Promise.all([getSkema(), getJadwal(), getMitra()]);
-  const kartu = mitra.length ? mitra : Array.from({ length: 8 }, (_, i) => ({ nama: `Logo LSP Lingkungan ${i + 1}`, logo: undefined, lisensi: undefined }));
+  // Logo dari Sanity diperkecil lewat CDN-nya; logo bawaan sudah seukuran tampil
+  const kartu = mitra.length ? mitra.map((m) => ({ ...m, logo: m.logo && `${m.logo}?h=200&auto=format` })) : mitraBawaan;
 
   return (
     <ScrollCraftRoot>
@@ -49,8 +54,9 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="relative z-10 bg-forest py-28 text-cream">
-        <div className="wrap">
+      <section className="relative z-10 overflow-hidden bg-forest py-28 text-cream">
+        <Gambar f={{ ...foto.fasilitas, alt: "" }} className="absolute inset-0 h-full opacity-20" />
+        <div className="wrap relative">
           <Reveal>
             <h2 className="max-w-3xl text-4xl font-medium md:text-5xl">Perusahaan dinilai dari kepatuhannya. Kepatuhan butuh orang yang kompeten.</h2>
           </Reveal>
@@ -90,13 +96,24 @@ export default async function Home() {
       <section data-sc-act="pin" data-sc-span="3.2">
         <div data-sc-stage className="sc-stage flex items-center bg-secondary">
           <div className="wrap grid gap-10 md:grid-cols-2">
-            <h2 className="text-4xl font-medium md:text-6xl">Alur dari daftar sampai uji.</h2>
-            <ol className="relative min-h-64">
+            <div>
+              <h2 className="text-4xl font-medium md:text-6xl">Alur dari daftar sampai uji.</h2>
+              {/* Foto ditumpuk; tiap foto muncul bersama langkahnya */}
+              <div className="mt-8 hidden md:grid">
+                {alur.map((a, i) => (
+                  <div key={a.t} className="[grid-area:1/1]" data-sc-cue={cueAlur[i]}>
+                    <Gambar f={foto[a.f]} className="aspect-[3/2] max-h-[40svh] rounded-[2rem]" />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <ol className="relative min-h-[27rem] md:min-h-64">
               {alur.map((a, i) => (
-                <li key={a.t} className="absolute inset-0" data-sc-cue={["0 0.3 0", "0.26 0.55", "0.51 0.8", "0.76"][i]}>
+                <li key={a.t} className="absolute inset-0" data-sc-cue={cueAlur[i]}>
                   <span className="text-8xl font-semibold text-clay">{i + 1}</span>
                   <h3 className="mt-3 text-3xl font-medium">{a.t}</h3>
                   <p className="mt-3 max-w-md text-lg text-muted-foreground">{a.p}</p>
+                  <Gambar f={foto[a.f]} className="mt-5 h-40 rounded-2xl md:hidden" />
                 </li>
               ))}
             </ol>
@@ -104,7 +121,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Mitra LSP: placeholder logo, kolom paralax */}
+      {/* Mitra LSP: logo dalam kolom paralax */}
       <section className="relative overflow-hidden bg-ink py-28 text-cream">
         <div className="pointer-events-none absolute inset-0 grid grid-cols-4" aria-hidden="true">
           {[0, 1, 2, 3].map((i) => <span key={i} className="border-r border-cream/10" />)}
@@ -112,22 +129,22 @@ export default async function Home() {
         <div className="wrap relative">
           <Reveal>
             <h2 className="max-w-2xl text-4xl font-medium md:text-6xl">Bermitra dengan beberapa LSP bidang lingkungan.</h2>
-            <p className="mt-4 max-w-xl text-cream/70">Uji kompetensi dilaksanakan oleh LSP berlisensi BNSP. Logo dan nomor lisensi mitra akan tampil di sini.</p>
+            <p className="mt-4 max-w-xl text-cream/70">Uji kompetensi dilaksanakan oleh LSP berlisensi BNSP.</p>
           </Reveal>
-          <ul className="mt-16 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {[50, -40, 90, -20].map((speed, kolom) => (
+          <ul className="mt-16 grid grid-cols-3 gap-3 md:gap-4">
+            {[50, -40, 90].map((speed, kolom) => (
               <li key={kolom}>
                 <Parallax speed={speed} className="py-12">
-                  <div className="grid gap-4">
-                    {kartu.filter((_, i) => i % 4 === kolom).map((m) => (
-                      <div key={m.nama} className="grid aspect-[4/3] place-items-center rounded-2xl border border-dashed border-cream/40 bg-cream/5 p-4 text-center">
+                  <div className="grid gap-3 md:gap-4">
+                    {kartu.filter((_, i) => i % 3 === kolom).map((m) => (
+                      <div key={m.nama} className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-2xl bg-white p-3 text-center text-ink md:p-6">
                         {m.logo ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={`${m.logo}?h=200&auto=format`} alt={m.nama} loading="lazy" className="max-h-24 rounded-lg bg-cream p-2" />
+                          <img src={m.logo} alt={m.nama} loading="lazy" className="min-h-0 w-full flex-1 object-contain" />
                         ) : (
-                          <span className="text-sm font-medium text-cream/80">{m.nama}</span>
+                          <span className="text-sm font-medium">{m.nama}</span>
                         )}
-                        {m.lisensi && <span className="text-xs text-cream/60">Lisensi {m.lisensi}</span>}
+                        {m.lisensi && <span className="text-xs text-muted-foreground">Lisensi {m.lisensi}</span>}
                       </div>
                     ))}
                   </div>

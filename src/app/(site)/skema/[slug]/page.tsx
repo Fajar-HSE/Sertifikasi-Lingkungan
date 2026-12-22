@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { btn, PageHead } from "@/components/site/blocks";
+import { btn, FotoBanner, PageHead } from "@/components/site/blocks";
 import { DaftarDialog } from "@/components/site/forms";
 import { Reveal } from "@/components/site/motion";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getJadwal, getSkema, getSkemaBySlug } from "@/lib/data";
+import { fotoSkema } from "@/lib/foto";
 
 export async function generateStaticParams() {
   return (await getSkema()).map((s) => ({ slug: s.slug }));
@@ -43,6 +44,7 @@ export default async function Page({ params }: PageProps<"/skema/[slug]">) {
         <p className="mt-4 font-medium text-forest">Dasar hukum: {s.regulasi}</p>
         <div className="mt-8">{aksi}</div>
       </PageHead>
+      {fotoSkema[s.slug] && <FotoBanner f={fotoSkema[s.slug]} />}
 
       <div className="wrap grid gap-16 pb-28">
         <Reveal>
