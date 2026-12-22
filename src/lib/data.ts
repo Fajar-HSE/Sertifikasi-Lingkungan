@@ -41,6 +41,7 @@ export function getArtikel() {
   return ambil<Artikel>(
     `*[_type == "artikel" && defined(slug.current)] | order(diperbarui desc) {
       "slug": slug.current, judul, kategori, ringkas, diperbarui, dasar, ditinjau,
+      markdown, seoJudul, deskripsiMeta, penulis, diterbitkan,
       "skema": skema->slug.current, ${GAMBAR}, "isi": coalesce(isi[]{h, p, ${GAMBAR}}, [])
     }`,
     bawaan.artikel,

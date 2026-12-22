@@ -99,6 +99,12 @@ export type Artikel = {
   ditinjau?: string;
   gambar?: Gambar;
   isi: { h: string; p: string; gambar?: Gambar }[];
+  /** Naskah lengkap; bila diisi, dipakai menggantikan `isi`. */
+  markdown?: string;
+  seoJudul?: string;
+  deskripsiMeta?: string;
+  penulis?: string;
+  diterbitkan?: string;
 };
 
 export const artikel: Artikel[] = [
